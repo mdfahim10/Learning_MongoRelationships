@@ -1,0 +1,133 @@
+1. Favor Embedding
+Store related data together unless there's a strong reason not to.
+
+✅ Example:
+{
+  username: "sherlockholmes",
+  addresses: [
+    {
+      location: "221B Baker Street",
+      city: "London"
+    }
+  ]
+}
+
+Since a user usually has only a few addresses, embedding is a good choice.
+
+Use for: User → Addresses, Product → Specifications.
+
+2. If You Need Independent Access, Don't Embed
+
+If the child document needs to be queried separately, use a separate collection.
+
+❌ Bad:
+
+{
+  customer: "Rahul",
+  orders: [ ... ]
+}
+
+if you frequently need to search orders independently.
+
+✅ Better:
+
+Customer
+Order
+
+with references.
+
+Use for: Customer ↔ Orders.
+
+3. Arrays Should Not Grow Without Bound
+
+Never let arrays become huge.
+
+❌ Bad:
+
+{
+  username: "fahim",
+  posts: [
+    post1,
+    post2,
+    post3,
+    ...
+    1,000,000 posts
+  ]
+}
+
+This document becomes enormous.
+
+✅ Better:
+
+Post {
+  content: "...",
+  user: ObjectId(...)
+}
+
+This is the One-to-Squillions pattern.
+
+Use for: Instagram Posts, YouTube Videos, Tweets, Comments.
+
+4. Don't Fear Application-Level Joins
+
+MongoDB doesn't have SQL joins, but using references + populate is fine.
+
+Example:
+
+Post.find().populate("user");
+
+Mongoose fetches the user documents automatically.
+
+This is perfectly acceptable and common.
+
+5. Think About Read vs Write Ratio
+
+Denormalize only when reads are much more frequent than writes.
+
+Example:
+
+Instead of:
+
+Post
+  -> User
+
+You may store:
+
+{
+  content: "...",
+  username: "mdfahim",
+  profilePic: "..."
+}
+
+inside every post if those values rarely change and are read constantly.
+
+Trade-off:
+
+Faster reads
+More update work if username changes
+6. Model Based on Application Access Patterns
+
+Design according to how your application actually queries data.
+
+Ask:
+
+What will users read most?
+What will users update most?
+What data grows infinitely?
+
+Example for Instagram:
+
+User
+{
+  username,
+  email
+}
+
+Post
+{
+  content,
+  likes,
+  user: ObjectId
+}
+
+because users can have millions of posts.
